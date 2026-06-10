@@ -2,42 +2,34 @@
 
 <div align="center">
 
-## 课件.skill
-
----
-
-> "哎哟 真复习不过来了我艹"
-> 
-> --考试周破防哥
-
+## 课件.skill -> 多目标交付
 
 <img src="assets/summarize-slides-readme.jpg" alt="考试周破防哥" width="220" />
 
----
-
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Claude Code](https://img.shields.io/badge/Claude%20Code-Skill-blueviolet)](https://claude.ai/code)
 [![AgentSkills](https://img.shields.io/badge/AgentSkills-Standard-green)](https://agentskills.io)
-[![Bilingual](https://img.shields.io/badge/README-%E4%B8%AD%E6%96%87%20%7C%20English-4c9a2a)](#中文)
+[![Output](https://img.shields.io/badge/Output-Clarified%20By%20User-00A1E9)](#中文)
+[![Markdown First](https://img.shields.io/badge/Source-Markdown%20First-4c9a2a)](#中文)
 
 [中文](#中文) | [English](#english)
 
----
-
 </div>
-
 
 ## 中文
 
-还在对着大学里动辄上百页、逻辑乱得像毛线团的课件欲哭无泪？别慌，你不是一个人在“渡劫”——现在的大学课件，仿佛统一解锁了“防自学”buff：重点藏在犄角旮旯，废话多的不知所云，明明一页能说清的知识点，偏要拆成十页凑篇幅，主打一个“让你逐页啃、熬秃头，就是不让你轻松get到核心”，对考前临时抱佛脚、想高效速成的同学，简直是折磨。
+`summarize-slides` 用来把大学课件、lecture slides、课程讲义或已提取的逐页文本整理成考前复习资料。
 
-课件.skill 就是你的“考试破防周救星”——一款专为高效摆烂党（哦不，是高效学习者）打造的 agent skill，专治各种反人类课件。
+新版不再把 `pdf skill`、LaTeX、PDF 编译或飞书云文档作为硬依赖。它的稳定路径是：
 
-它不搞虚头巴脑的泛泛总结，不跟你玩文字游戏，核心目标只有一个：把百页冗余课件，榨干所有水分，炼出最纯粹、最硬核的干货（一份10页以内的pdf总结）——说白了，就是假设你能揣着一张小抄进考场，你愿意一字不落抄下来的所有内容。考点、概念、公式、代表性例子、解题提示，全给你梳理得明明白白，还贴心附带页码引用，回查原课件不用再翻来翻去，让你花最少的时间，搞定最关键的复习内容，彻底告别“无效内卷”，躺平也能轻松拿捏考前复习
+1. 先确认用户希望输出到哪里
+2. 读取课件并保留页码映射
+3. 按讲次或主题分段
+4. 合并成中文优先、术语中英对照、带页码引用的复习稿
+5. 交付到用户指定目标，例如本地 Markdown、飞书云文档、PDF、IMA Copilot 或其他知识库
 
 ### 安装
 
-复制给 OpenCode / Claude Code / 其他支持 skills 的 LLM agent：
+复制给 OpenCode / Claude Code / Codex / 其他支持 skills 的 agent：
 
 ```text
 Fetch and follow instructions from:
@@ -46,69 +38,74 @@ https://raw.githubusercontent.com/Li-Baichuan-James/summarize-slides-skill/main/
 
 ### 快速开始
 
-1. 让 Agent 按 `INSTALL.md` 完成安装与环境检查：
+如果用户没有说输出目标，agent 会先问：
 
 ```text
-https://raw.githubusercontent.com/Li-Baichuan-James/summarize-slides-skill/main/INSTALL.md
+你希望这份复习资料最终输出到哪里？例如：本地 Markdown、飞书云文档、PDF、IMA Copilot，或其他知识库/发布位置。
 ```
 
-2. 在会话中粘贴课件地址，直接描述需求即可，例如：
+也可以直接指定目标：
 
 ```text
-把这个课件整理成考前复习资料，并生成pdf文件。
+把这个课件整理成考前复习资料，并输出为飞书云文档。
 ```
-
-3. 也可以自然说明范围与风格，例如：
 
 ```text
-只总结第 3 讲到第 5 讲，中文为主，保留英文术语，做成公式和概念速查表。
+只总结第 3 讲到第 5 讲，中文为主，保留英文术语，导出为 PDF。
 ```
 
-### 默认输入输出
+```text
+把这个课件整理成复习资料，发布到 IMA Copilot。
+```
 
-- 默认输入为pdf格式的课件
-- 默认交付物是整理好的 `.pdf` 文件
-- 默认输出目录为源 PDF 同级的 `Summary - <pdf-stem>`
-- 默认文风为中文主写，重要术语保留英文括注
-- 默认内容应尽量带页码或紧凑页码范围，便于回查原课件
+### 默认行为
 
-### 它适合做什么
-
-- 课件复习资料
-- 考点总结
-- 公式 / 概念速查表
-- 开卷考试用的 cheat sheet
-- 带页码引用的课件 PDF 精简总结
+- 输入：PDF 课件、导出的 slides、课程讲义、OCR 文本或逐页提取内容
+- 工作稿：优先生成 `Summary - <source-stem>.md`
+- 最终交付：由用户在工作前明确指定
+- 输出目录：源文件同级的 `Summary - <source-stem>`
+- 文风：中文主写，重要术语保留英文括注
+- 引用：尽量保留页码或紧凑页码范围，方便回查原课件
 
 ### 与 `pdf` skill 的关系
 
-- `summarize-slides` 必须与 `pdf` 配合使用
-- `pdf` 负责 PDF 读取、提取、OCR 与页面内容确认等输入侧工作
-- `summarize-slides` 负责全局通读、按讲次或主题分段、合并总结、覆盖性核查、写出 LaTeX，并在本地 LaTeX 环境可用时尝试编译最终 PDF
-- 简单说：`pdf` 负责把课件读清楚，`summarize-slides` 负责把复习文档做完整
+- 有 `pdf` skill 或宿主 PDF 工具时优先使用
+- 没有 `pdf` skill 时，回退到本地工具或仓库内的 `scripts/extract_pdf_text.py`
+- PDF 读取能力是运行时能力检查，不再是安装或使用这个 skill 的硬门槛
+
+### 与发布目标的关系
+
+- 飞书/Lark：可用 `lark-cli docs +create --api-version v2 --doc-format markdown --content @file.md`
+- PDF：用户明确要求时再走 PDF 导出，并检查 Pandoc、浏览器打印或 LaTeX 等可用路径
+- IMA Copilot / 其他知识库：优先用可用连接器、CLI、浏览器或导入路线；没有自动发布能力时，保留导入就绪的 Markdown/PDF 并报告阻塞
+- 本地 Markdown：适合需要可编辑、可迁移的复习稿
 
 ### 仓库内容
 
 - `SKILL.md`：技能的权威说明，包含触发条件、工作流、边界与交付要求
-- `INSTALL.md`：安装入口与环境检查说明
-- `LICENSE`：本仓库当前发布版本附带的许可文件
-- `README.md`：面向公开发布的中英双语介绍与使用说明
-
-### 许可说明
-
-本仓库的分发、复用与镜像以仓库内现有的 `LICENSE` 文件为准。
-
----
+- `INSTALL.md`：安装入口与能力验证说明
+- `scripts/extract_pdf_text.py`：没有 PDF skill 时的本地提取辅助脚本
+- `agents/openai.yaml`：OpenAI/Codex 风格展示元数据
+- `LICENSE`：许可文件
+- `README.md`：面向公开发布的中英双语介绍
 
 ## English
 
-`summarize-slides` is a skill for turning lecture PDFs, exported slide decks, and course handout PDFs into exam-oriented study materials. Its default outcome is a saved LaTeX source file and a compiled PDF, and that default compiled-PDF path depends on locally available `xelatex` rather than just falling back to an inline chat summary.
+`summarize-slides` turns lecture PDFs, exported slides, course handouts, OCR text, or page-by-page slide extracts into exam-oriented study materials.
 
-This repository is meant for users who want a publication-quality review artifact: key points, formulas, concepts, representative examples, and practical study guidance, with page references wherever the source quality allows.
+The workflow is destination-neutral:
+
+1. clarify the final output destination first
+2. read the source while preserving page mapping
+3. segment by lecture or topic
+4. merge a Chinese-first, bilingual-term, page-cited study draft
+5. deliver to the chosen target, such as local Markdown, Feishu/Lark Docx, PDF, IMA Copilot, or another knowledge base
+
+It no longer requires a separate `pdf` skill, LaTeX, compiled PDF output, or Feishu/Lark publishing by default.
 
 ### Installation
 
-Tell your LLM agent:
+Tell your agent:
 
 ```text
 Fetch and follow instructions from:
@@ -117,55 +114,34 @@ https://raw.githubusercontent.com/Li-Baichuan-James/summarize-slides-skill/main/
 
 ### Quick Start
 
-1. Install and validate through `INSTALL.md`:
+If no destination is specified, the agent should ask where to output the study material.
+
+You can also specify the target directly:
 
 ```text
-https://raw.githubusercontent.com/Li-Baichuan-James/summarize-slides-skill/main/INSTALL.md
+Summarize this lecture PDF into an exam-review study sheet and publish it as a Feishu/Lark document.
 ```
-
-2. Then ask naturally for the output you want. For example:
 
 ```text
-Summarize this lecture PDF into an exam-review cheat sheet and generate the files.
+Summarize Lectures 3 to 5, keep Chinese as the main language, retain English terms, and export as PDF.
 ```
-
-3. You can also specify scope and style directly. For example:
 
 ```text
-Summarize only Lectures 3 to 5, keep Chinese as the main language, retain English terms, and focus on formulas and core concepts.
+Summarize this deck and publish it to IMA Copilot.
 ```
 
-### Default Deliverables
+### Deliverables
 
-- The default deliverables are `.tex` plus a compiled `.pdf`; the default compiled-PDF workflow depends on locally available and working `xelatex`
-- If the required PDF output cannot be produced because `xelatex` is missing, that default workflow is blocked by the environment rather than successfully completed as `.tex`-only, unless the user explicitly opts out of PDF output
-- Unless the user explicitly opts out of file creation, a chat-only summary is not the default successful outcome
-- The default output folder is `Summary - <pdf-stem>` alongside the source PDF
-- The default writing style is Chinese-first, with important technical terms preserved in English parentheses
-- Summarized points should carry page citations or tight page ranges whenever extraction quality permits
+- working draft: `Summary - <source-stem>.md`
+- final output: clarified by the user before work starts
+- output folder: `Summary - <source-stem>` beside the source file
+- writing style: Chinese-first, with important English terms in parentheses
+- citations: page numbers or tight page ranges where extraction quality permits
 
-### Intended Use
+### PDF Intake
 
-- Exam review sheets
-- Key-point summaries for course slides
-- Formula and concept cheat sheets
-- Concise review PDFs generated from lecture materials
-- Page-cited summaries of long lecture decks
+The skill prefers native PDF readers or an installed `pdf` skill when available, but it can fall back to local tools such as `pdftotext`, Python PDF libraries, or `scripts/extract_pdf_text.py`.
 
-### How It Works With the `pdf` Companion Skill
+### Publishing
 
-- `summarize-slides` is designed to be used together with `pdf`
-- `pdf` handles PDF intake, extraction, OCR, and page-level source recovery
-- `summarize-slides` governs the summarization workflow: global read, segmentation by lecture or topic, draft merge, coverage verification, LaTeX writing, and final PDF compilation when the local LaTeX environment is available
-- In short: `pdf` helps the agent read the source correctly, and `summarize-slides` governs how the final study artifact is produced
-
-### Repository Contents
-
-- `SKILL.md`: canonical skill specification, workflow, boundaries, and required outputs
-- `INSTALL.md`: installation entry point and environment validation guide
-- `LICENSE`: license file included with the current published repository
-- `README.md`: publication-facing bilingual overview and usage guide
-
-### License Note
-
-Distribution, reuse, and mirroring of this repository are governed by the `LICENSE` file included in the repository.
+Feishu/Lark, PDF, IMA Copilot, and other targets are destination-specific runtime capabilities. If publishing is blocked by missing tooling, authentication, permissions, or unknown import routes, the agent should report the blocker and keep the local import-ready artifact.

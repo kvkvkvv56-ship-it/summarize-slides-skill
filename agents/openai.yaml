@@ -1,0 +1,6 @@
+interface:
+  display_name: "Summarize Slides"
+  short_description: "Turn slide decks into destination-ready study docs"
+  default_prompt: "Use $summarize-slides to turn this lecture deck into page-cited study materials; ask me where to output it if I have not specified the destination."
+policy:
+  allow_implicit_invocation: true
